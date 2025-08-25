@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>📱 تقرير معلومات الجهاز الاحترافي</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: #0f0;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #ff0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            border-radius: 5px;
+        }
+        th {
+            background-color: #222;
+            color: #ff0;
+            text-align: left;
+        }
+        td {
+            background-color: #333;
+            color: #0ff;
+        }
+        tr:nth-child(even) td { background-color: #2a2a2a; }
+        button {
+            background-color: #333;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 5px 20px 0;
+        }
+        button:hover {
+            background-color: #444;
+        }
+    </style>
+</head>
+<body>
+<h2>📱 تقرير معلومات الجهاز الاحترافي</h2>
+
+<button onclick="getDeviceInfo()">🔄 تحديث التقرير</button>
+<button onclick="copyToClipboard()">📋 نسخ البيانات</button>
+
+<table id="infoTable">
+    <tr><th>🔹 الخاصية</th><th>📊 القيمة</th></tr>
+</table>
+
+<script>
+async function getDeviceInfo() {
+    let rows = [];
+
+    // معلومات أساسية
+    rows.push(["User Agent", navigator.userAgent]);
+    rows.push(["Platform", navigator.platform]);
+    rows.push(["Language", navigator.language]);
+    rows.push(["Online", navigator.onLine]);
+
+    // الشاشة
+    rows.push(["Screen Resolution", screen.width + "x" + screen.height]);
+    rows.push(["Color Depth", screen.colorDepth]);
+    rows.push(["Orientation", screen.orientation.type]);
+
+    // المعالج والذاكرة
+    if(navigator.hardwareConcurrency) rows.push(["CPU Cores", navigator.hardwareConcurrency]);
+    if(navigator.deviceMemory) rows.push(["RAM (GB approx)", navigator.deviceMemory]);
+
+    // البطارية
+    if(navigator.getBattery) {
+        const battery = await navigator.getBattery();
+        rows.push(["Battery Level", (battery.level * 100) + "%"]);
+        rows.push(["Is Charging", battery.charging]);
+    }
+
+    // الشبكة
+    if(navigator.connection) {
+        rows.push(["Network Type", navigator.connection.effectiveType]);
+        rows.push(["Downlink Speed", navigator.connection.downlink + " Mbps"]);
+    }
+
+    // الموقع الجغرافي
+    if(navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                rows.push(["Latitude", position.coords.latitude]);
+                rows.push(["Longitude", position.coords.longitude]);
+                renderTable(rows);
+            },
+            (error) => {
+                rows.push(["Geolocation", "denied or unavailable"]);
+                renderTable(rows);
+            }
+        );
+    } else {
+        rows.push(["Geolocation", "not supported"]);
+        renderTable(rows);
+    }
+
+    // IP العام
+    fetch('https://api.ipify.org?format=json')
+        .then(response => response.json())
+        .then(data => {
+            rows.push(["Public IP", data.ip]);
+            renderTable(rows);
+        })
+        .catch(err => {
+            rows.push(["Public IP", "unavailable"]);
+            renderTable(rows);
+        });
+}
+
+function renderTable(rows) {
+    let table = document.getElementById("infoTable");
+    table.innerHTML = "<tr><th>🔹 الخاصية</th><th>📊 القيمة</th></tr>";
+    rows.forEach(r => {
+        let tr = document.createElement("tr");
+        let td1 = document.createElement("td");
+        let td2 = document.createElement("td");
+        td1.textContent = r[0];
+        td2.textContent = r[1];
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        table.appendChild(tr);
+    });
+}
+
+// نسخ البيانات إلى الحافظة
+function copyToClipboard() {
+    let text = "";
+    document.querySelectorAll("#infoTable tr").forEach((tr, idx) => {
+        if(idx === 0) return; // تخطي العنوان
+        let cells = tr.querySelectorAll("td");
+        text += cells[0].textContent + ": " + cells[1].textContent + "\n";
+    });
+    navigator.clipboard.writeText(text).then(() => {
+        alert("تم نسخ جميع البيانات إلى الحافظة!");
+    });
+}
+
+// استدعاء الدالة عند فتح الصفحة
+getDeviceInfo();
+</script>
+
+</body>
+</html>
